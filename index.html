@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Iftor Ultra Prank 😄</title>
+<style>
+  body{margin:0;padding:0;text-align:center;font-family:Arial,sans-serif;padding-top:105px;background:#fff9db;overflow:hidden;}
+  h1{font-size:28px;padding:0 12px;position:relative;z-index:2;}
+  .wrap{position:relative;width:100%;height:65vh;}
+  button{padding:15px 30px;font-size:20px;border:none;border-radius:12px;cursor:pointer;position:relative;z-index:2;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s ease, box-shadow .12s ease;}
+  #yesBtn{background:#ffd43b;color:#111;box-shadow:0 10px 20px rgba(0,0,0,.10);}
+  #noBtn{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);background:#868e96;color:#fff;}
+  #popup{position:fixed;top:70px;left:50%;transform:translateX(-50%) scale(.85);opacity:0;z-index:5;transition:.18s ease;pointer-events:none;}
+  #popup.show{opacity:1;transform:translateX(-50%) scale(1);}
+  #emoji{font-size:46px;line-height:1;}
+  #popupText{font-size:16px;margin-top:6px;background:rgba(0,0,0,.08);display:inline-block;padding:6px 10px;border-radius:10px;}
+  #counter{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);font-size:14px;background:rgba(0,0,0,.08);padding:8px 12px;border-radius:999px;z-index:3;}
+  .heart{position:absolute;top:-24px;font-size:22px;animation:fall linear infinite;pointer-events:none;}
+  @keyframes fall{to{transform:translateY(110vh);opacity:0;}}
+  .msg{font-size:30px;margin-top:40px;}
+</style>
+</head>
+<body>
+<h1>Dugana man bilan bugun iftor qilasanmi? 💛</h1>
+
+<div id="popup">
+  <div id="emoji">😛</div>
+  <div id="popupText">E-e yo‘q deyolmaysan!</div>
+</div>
+
+<div class="wrap">
+  <button id="yesBtn">Ha ✅</button>
+  <button id="noBtn">Yo‘q ❌</button>
+</div>
+
+<div id="counter">YO‘Qga urinishlar: <b id="tries">0</b></div>
+
+<script>
+  const noBtn  = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+  const popup  = document.getElementById("popup");
+  const triesEl = document.getElementById("tries");
+
+  let tries = 0;
+  let yesScale = 1;
+  let lock = false;      // 1 bosishda 1 marta ishlasin
+  let lastTouch = 0;     // touchdan keyin click kelishini bloklash
+
+  function beep(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "square";
+      o.frequency.value = 520;
+      g.gain.value = 0.03;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      setTimeout(()=>{ o.stop(); ctx.close(); }, 90);
+    }catch(e){}
+  }
+
+  function vibrate(){
+    if (navigator.vibrate) navigator.vibrate([90, 40, 90]);
+  }
+
+  function showPopup(){
+    popup.classList.add("show");
+    clearTimeout(showPopup._t);
+    showPopup._t = setTimeout(()=>popup.classList.remove("show"), 800);
+  }
+
+  function moveNo(){
+    const pad = 12;
+    const w = noBtn.offsetWidth || 120;
+    const h = noBtn.offsetHeight || 60;
+    const maxX = window.innerWidth  - w - pad;
+    const maxY = window.innerHeight - h - pad;
+    const minY = 140;
+
+    const x = pad + Math.random() * Math.max(maxX, pad);
+    const y = minY + Math.random() * Math.max(maxY - minY, 120);
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top  = y + "px";
+    noBtn.style.transform = "translate(0,0)";
+  }
+
+  function punishNoAttempt(e){
+    if (e) e.preventDefault();
+
+    // touchdan keyin keladigan clickni yo‘q qilamiz
+    if (e && e.type === "click" && (Date.now() - lastTouch) < 800) return;
+
+    // bir vaqtning o‘zida ikki marta ishlamasin
+    if (lock) return;
+    lock = true;
+    setTimeout(()=>lock=false, 180);
+
+    tries++;
+    triesEl.textContent = tries;
+
+    // HA kattalashib boradi
+    yesScale = Math.min(1.9, yesScale + 0.06);
+    yesBtn.style.transform = `scale(${yesScale})`;
+    yesBtn.style.boxShadow = "0 14px 28px rgba(0,0,0,.14)";
+
+    showPopup();
+    vibrate();
+    beep();
+    moveNo();
+  }
+
+  yesBtn.addEventListener("click", ()=>{
+    document.body.innerHTML = '<h1 class="msg">Zo‘r 😄 Kelishdik!</h1>';
+  });
+
+  // Kompyuter: yaqinlashsa faqat qochsin (tries sanamaydi)
+  noBtn.addEventListener("mouseenter", moveNo);
+  noBtn.addEventListener("mouseover", moveNo);
+
+  // Telefon: touch bo‘lsa
+  noBtn.addEventListener("touchstart", (e)=>{
+    lastTouch = Date.now();
+    punishNoAttempt(e);
+  }, {passive:false});
+
+  // Click bo‘lsa
+  noBtn.addEventListener("click", punishNoAttempt);
+
+  // Sariq yuraklar
+  function createHeart(){
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = "💛";
+    h.style.left = Math.random() * window.innerWidth + "px";
+    h.style.animationDuration = (2.4 + Math.random()*2.3) + "s";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(), 6000);
+  }
+  setInterval(createHeart, 200);
+
+  // start
+  setTimeout(moveNo, 200);
+
+  window.addEventListener("resize", ()=>{
+    const r = noBtn.getBoundingClientRect();
+    if(r.right > window.innerWidth || r.bottom > window.innerHeight || r.left < 0 || r.top < 0){
+      moveNo();
+    }
+  });
+</script>
+</body>
+</html>
